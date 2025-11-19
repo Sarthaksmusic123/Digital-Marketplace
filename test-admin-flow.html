@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Admin Flow Test - Digital Marketplace</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <link rel="stylesheet" href="assets/css/theme.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    .test-step {
+      background: var(--bg-secondary);
+      padding: 1rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      border-left: 4px solid var(--primary-color);
+    }
+    .test-step.success {
+      border-left-color: #28a745;
+    }
+    .test-step.error {
+      border-left-color: #dc3545;
+    }
+    .test-step.pending {
+      border-left-color: #ffc107;
+    }
+  </style>
+</head>
+<body>
+  <div class="landing-container">
+    <div class="landing-header">
+      <div>
+        <h2>🧪 Complete Admin Flow Test</h2>
+        <p>Testing the entire admin login and dashboard flow</p>
+      </div>
+      <div class="header-actions">
+        <a href="pages/index.html" class="btn btn-secondary">← Back to Home</a>
+        <button onclick="clearStorage()" class="btn">Clear Storage</button>
+      </div>
+    </div>
+
+    <div class="profile-section" style="max-width: 800px; margin: 0 auto;">
+      <h3>Step-by-Step Admin Flow Test</h3>
+      
+      <!-- Step 1: Check Current State -->
+      <div id="step1" class="test-step">
+        <h4>Step 1: Check Current Authentication State</h4>
+        <div id="step1Result">
+          <p>Checking...</p>
+        </div>
+      </div>
+
+      <!-- Step 2: Admin Login -->
+      <div id="step2" class="test-step">
+        <h4>Step 2: Admin Login</h4>
+        <div style="background: var(--bg-secondary); padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+          <h5>Admin Credentials:</h5>
+          <p><strong>Email:</strong> admin@digitalmarketplace.com</p>
+          <p><strong>Password:</strong> SecureAdmin123!</p>
+        </div>
+        <form id="loginForm">
+          <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" value="admin@digitalmarketplace.com" required />
+          </div>
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" value="SecureAdmin123!" required />
+          </div>
+          <div class="form-group">
+            <button type="submit" class="btn btn-primary">
+              🔐 Login as Admin
+            </button>
+          </div>
+        </form>
+        <div id="step2Result"></div>
+      </div>
+
+      <!-- Step 3: Verify Admin Access -->
+      <div id="step3" class="test-step">
+        <h4>Step 3: Verify Admin Access</h4>
+        <div id="step3Result">
+          <p>Waiting for login...</p>
+        </div>
+      </div>
+
+      <!-- Step 4: Test Redirect -->
+      <div id="step4" class="test-step">
+        <h4>Step 4: Test Admin Dashboard Redirect</h4>
+        <div id="step4Result">
+          <p>Waiting for verification...</p>
+        </div>
+        <button id="redirectBtn" onclick="testRedirect()" class="btn btn-primary" style="display: none;">
+          🚀 Go to Admin Dashboard
+        </button>
+      </div>
+
+      <!-- Current User Info -->
+      <div class="test-step">
+        <h4>Current User Information</h4>
+        <div id="userInfo">
+          <p>No user logged in</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/clean-app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Step 1: Check current state
+      checkCurrentState();
+      
+      // Step 2: Setup login form
+      setupLoginForm();
+    });
+
+    function checkCurrentState() {
+      const step1 = document.getElementById('step1');
+      const step1Result = document.getElementById('step1Result');
+      
+      const isAuth = isAuthenticated();
+      const user = getCurrentUser();
+      
+      if (isAuth && user) {
+        step1.className = 'test-step success';
+        step1Result.innerHTML = `
+          <p>✅ User is authenticated</p>
+          <p><strong>Name:</strong> ${user.name}</p>
+          <p><strong>Email:</strong> ${user.email}</p>
+          <p><strong>Role:</strong> ${user.role}</p>
+          <p><strong>Status:</strong> ${user.status}</p>
+        `;
+      } else {
+        step1.className = 'test-step pending';
+        step1Result.innerHTML = `
+          <p>⏳ No user authenticated</p>
+          <p>Ready to login...</p>
+        `;
+      }
+      
+      updateUserInfo();
+    }
+
+    function setupLoginForm() {
+      const loginForm = document.getElementById('loginForm');
+      const step2 = document.getElementById('step2');
+      const step2Result = document.getElementById('step2Result');
+      
+      if (loginForm) {
+        loginForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const email = document.getElementById('email').value;
+          const password = document.getElementById('password').value;
+          
+          step2.className = 'test-step pending';
+          step2Result.innerHTML = '<p>🔄 Logging in...</p>';
+          
+          try {
+            const result = await login(email, password);
+            const user = getCurrentUser();
+            
+            step2.className = 'test-step success';
+            step2Result.innerHTML = `
+              <p>✅ Login successful!</p>
+              <p><strong>User:</strong> ${user.name}</p>
+              <p><strong>Role:</strong> ${user.role}</p>
+            `;
+            
+            showMessage('Login successful!', 'success');
+            
+            // Update other steps
+            checkCurrentState();
+            verifyAdminAccess();
+            
+          } catch (error) {
+            step2.className = 'test-step error';
+            step2Result.innerHTML = `
+              <p>❌ Login failed!</p>
+              <p><strong>Error:</strong> ${error.message}</p>
+            `;
+            showMessage(error.message, 'error');
+          }
+        });
+      }
+    }
+
+    function verifyAdminAccess() {
+      const step3 = document.getElementById('step3');
+      const step3Result = document.getElementById('step3Result');
+      const user = getCurrentUser();
+      
+      if (user && user.role === 'admin') {
+        step3.className = 'test-step success';
+        step3Result.innerHTML = `
+          <p>✅ Admin access verified!</p>
+          <p><strong>Role:</strong> ${user.role}</p>
+          <p><strong>Status:</strong> ${user.status}</p>
+          <p>User has admin privileges</p>
+        `;
+        
+        // Enable redirect button
+        document.getElementById('redirectBtn').style.display = 'inline-block';
+        
+        // Update step 4
+        const step4 = document.getElementById('step4');
+        const step4Result = document.getElementById('step4Result');
+        step4.className = 'test-step success';
+        step4Result.innerHTML = `
+          <p>✅ Ready to redirect to admin dashboard</p>
+          <p>Click the button below to test the redirect</p>
+        `;
+        
+      } else {
+        step3.className = 'test-step error';
+        step3Result.innerHTML = `
+          <p>❌ Admin access denied!</p>
+          <p><strong>Role:</strong> ${user ? user.role : 'none'}</p>
+          <p>User does not have admin privileges</p>
+        `;
+      }
+    }
+
+    function testRedirect() {
+      const user = getCurrentUser();
+      if (user && user.role === 'admin') {
+        showMessage('Redirecting to admin dashboard...', 'success');
+        setTimeout(() => {
+          window.location.href = '/pages/admin/admin-dashboard.html';
+        }, 1000);
+      } else {
+        showMessage('Access denied. Admin privileges required.', 'error');
+      }
+    }
+
+    function updateUserInfo() {
+      const userInfo = document.getElementById('userInfo');
+      const user = getCurrentUser();
+      
+      if (user) {
+        userInfo.innerHTML = `
+          <p><strong>Name:</strong> ${user.name}</p>
+          <p><strong>Email:</strong> ${user.email}</p>
+          <p><strong>Role:</strong> ${user.role}</p>
+          <p><strong>Status:</strong> ${user.status}</p>
+          <p><strong>Token:</strong> ${localStorage.getItem('token') ? 'Present' : 'Missing'}</p>
+        `;
+      } else {
+        userInfo.innerHTML = '<p>No user logged in</p>';
+      }
+    }
+
+    function clearStorage() {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      showMessage('Storage cleared!', 'success');
+      setTimeout(() => {
+        window.location.reload();
+      }, 1000);
+    }
+  </script>
+</body>
+</html> 

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Admin Login Test - Digital Marketplace</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <link rel="stylesheet" href="assets/css/theme.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+  <div class="landing-container">
+    <div class="landing-header">
+      <div>
+        <h2>🧪 Admin Login Test</h2>
+        <p>Testing the admin login flow</p>
+      </div>
+      <div class="header-actions">
+        <a href="pages/index.html" class="btn btn-secondary">← Back to Home</a>
+      </div>
+    </div>
+
+    <div class="profile-section" style="max-width: 600px; margin: 0 auto;">
+      <h3>Test Admin Login</h3>
+      
+      <div style="background: var(--bg-secondary); padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+        <h4>Admin Credentials:</h4>
+        <p><strong>Email:</strong> admin@digitalmarketplace.com</p>
+        <p><strong>Password:</strong> SecureAdmin123!</p>
+      </div>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" value="admin@digitalmarketplace.com" required />
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" value="SecureAdmin123!" required />
+        </div>
+        <div class="form-group">
+          <button type="submit" class="btn btn-primary" style="width: 100%;">
+            🔐 Test Admin Login
+          </button>
+        </div>
+        <div id="loginError" class="error" style="color: var(--primary-color); text-align: center; margin-top: 1rem; font-weight: 600;"></div>
+      </form>
+      
+      <div style="margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--border-color);">
+        <h4>Test Results:</h4>
+        <div id="testResults" style="background: var(--bg-secondary); padding: 1rem; border-radius: 8px; min-height: 100px;">
+          <p>Click "Test Admin Login" to see the results...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/clean-app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const loginForm = document.getElementById('loginForm');
+      const testResults = document.getElementById('testResults');
+      
+      if (loginForm) {
+        loginForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const email = document.getElementById('email').value;
+          const password = document.getElementById('password').value;
+          
+          testResults.innerHTML = '<p>🔄 Testing login...</p>';
+          
+          try {
+            const result = await login(email, password);
+            const user = getCurrentUser();
+            
+            testResults.innerHTML = `
+              <h4>✅ Login Successful!</h4>
+              <p><strong>User:</strong> ${user.name}</p>
+              <p><strong>Email:</strong> ${user.email}</p>
+              <p><strong>Role:</strong> ${user.role}</p>
+              <p><strong>Status:</strong> ${user.status}</p>
+              <hr>
+              <p><strong>Next Step:</strong> Should redirect to admin dashboard...</p>
+              <button onclick="testRedirect()" class="btn btn-primary">Test Redirect</button>
+            `;
+            
+            showMessage('Login successful!', 'success');
+            
+            // Check user role and redirect accordingly
+            if (user && user.role === 'admin') {
+              setTimeout(() => {
+                window.location.href = '/pages/admin/admin-dashboard.html';
+              }, 3000);
+            } else {
+              setTimeout(() => {
+                window.location.href = '/pages/index.html';
+              }, 3000);
+            }
+          } catch (error) {
+            testResults.innerHTML = `
+              <h4>❌ Login Failed!</h4>
+              <p><strong>Error:</strong> ${error.message}</p>
+            `;
+            showMessage(error.message, 'error');
+          }
+        });
+      }
+    });
+    
+    function testRedirect() {
+      const user = getCurrentUser();
+      if (user && user.role === 'admin') {
+        window.location.href = '/pages/admin/admin-dashboard.html';
+      } else {
+        window.location.href = '/pages/index.html';
+      }
+    }
+  </script>
+</body>
+</html> 
